@@ -9,10 +9,12 @@ class ParkingActivity {
     required this.type,
     required this.kind,
     required this.time,
+    this.fee = 0,
   });
 
   final String plate;
   final VehicleType type;
   final ActivityKind kind;
   final DateTime time;
+  final int fee;
 }

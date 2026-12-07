@@ -2,14 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parkirwoi/app.dart';
 import 'package:parkirwoi/data/parking_controller.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  final now = DateTime(2026, 12, 6, 10, 0);
+  late ParkingController controller;
+
+  setUpAll(() => sqfliteFfiInit());
+
+  setUp(() async {
+    controller = await _openWidgetController(now: now);
+  });
+
+  tearDown(() => controller.close());
+
   testWidgets('dashboard tampil dan bisa pindah ke tab Terparkir & Laporan',
       (tester) async {
-    final now = DateTime(2026, 12, 6, 10, 0);
-    await tester.pumpWidget(ParkirWoiApp(
-      controller: ParkingController(now: now),
-    ));
+    await tester.pumpWidget(ParkirWoiApp(controller: controller));
     await tester.pumpAndSettle();
 
     expect(find.text('OKUPANSI PARKIR'), findsOneWidget);
@@ -31,7 +40,7 @@ void main() {
   });
 
   testWidgets('mencatat kendaraan masuk dari dashboard', (tester) async {
-    await tester.pumpWidget(const ParkirWoiApp());
+    await tester.pumpWidget(ParkirWoiApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Kendaraan masuk'));
@@ -47,7 +56,10 @@ void main() {
   });
 
   testWidgets('mode data uji menampilkan empat kendaraan', (tester) async {
-    await tester.pumpWidget(const ParkirWoiApp(testData: true));
+    await controller.close();
+    controller = await _openWidgetController(now: now, testData: true);
+
+    await tester.pumpWidget(ParkirWoiApp(controller: controller));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Terparkir'));
@@ -58,3 +70,15 @@ void main() {
     expect(find.text('Motor · 2'), findsOneWidget);
   });
 }
+
+Future<ParkingController> _openWidgetController({
+  DateTime? now,
+  bool testData = false,
+}) =>
+    ParkingController.open(
+      now: now,
+      testData: testData,
+      databaseFactory: databaseFactoryFfiNoIsolate,
+      databasePath: ':memory:',
+      singleInstance: false,
+    );

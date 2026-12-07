@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/parking_controller.dart';
 import '../data/parking_scope.dart';
+import '../data/parking_storage_exception.dart';
 import '../models/vehicle_type.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
@@ -30,6 +31,7 @@ class _CheckInSheetState extends State<_CheckInSheet> {
   final _plateController = TextEditingController();
   VehicleType _type = VehicleType.mobil;
   String? _error;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -37,21 +39,40 @@ class _CheckInSheetState extends State<_CheckInSheet> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_saving) return;
+    setState(() => _saving = true);
     final parking = ParkingScope.read(context);
-    final error = parking.checkIn(_plateController.text, _type);
-    if (error != null) {
-      setState(() => _error = error);
-      return;
-    }
+    try {
+      final error = await parking.checkIn(_plateController.text, _type);
+      if (!mounted) return;
+      if (error != null) {
+        setState(() => _error = error);
+        return;
+      }
 
-    final plate =
-        ParkingController.normalizePlate(_plateController.text) ?? _plateController.text;
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.of(context).pop();
-    messenger.showSnackBar(
-      SnackBar(content: Text('$plate masuk · ${_type.label}')),
-    );
+      final plate = ParkingController.normalizePlate(_plateController.text) ??
+          _plateController.text;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(
+        SnackBar(content: Text('$plate masuk · ${_type.label}')),
+      );
+    } on ParkingStorageException catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'parking database',
+          context: ErrorDescription('while saving a vehicle entry'),
+        ),
+      );
+      if (mounted) {
+        setState(() => _error = 'Data gagal disimpan. Silakan coba lagi.');
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override

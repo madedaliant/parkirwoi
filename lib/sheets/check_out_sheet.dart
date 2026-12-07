@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/parking_storage_exception.dart';
 import '../data/parking_scope.dart';
 import '../models/parking_entry.dart';
 import '../theme/app_theme.dart';
@@ -23,15 +24,36 @@ class _CheckOutSheet extends StatefulWidget {
 class _CheckOutSheetState extends State<_CheckOutSheet> {
   // Waktu dikunci saat sheet dibuka agar biaya yang tampil = biaya yang dicatat.
   final DateTime _now = DateTime.now();
+  String? _error;
+  bool _saving = false;
 
-  void _confirm() {
+  Future<void> _confirm() async {
+    if (_saving) return;
+    setState(() => _saving = true);
     final entry = widget.entry;
-    final fee = ParkingScope.read(context).checkOut(entry, at: _now);
-    final messenger = ScaffoldMessenger.of(context);
-    Navigator.of(context).pop();
-    messenger.showSnackBar(
-      SnackBar(content: Text('${entry.plate} keluar · ${formatRupiah(fee)}')),
-    );
+    try {
+      final fee = await ParkingScope.read(context).checkOut(entry, at: _now);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(
+        SnackBar(content: Text('${entry.plate} keluar · ${formatRupiah(fee)}')),
+      );
+    } on ParkingStorageException catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'parking database',
+          context: ErrorDescription('while saving a vehicle exit'),
+        ),
+      );
+      if (mounted) {
+        setState(() => _error = 'Data gagal disimpan. Silakan coba lagi.');
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -88,7 +110,8 @@ class _CheckOutSheetState extends State<_CheckOutSheet> {
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Divider(),
                 ),
-                _InfoRow('Total bayar', formatRupiah(entry.feeAt(_now)), strong: true),
+                _InfoRow('Total bayar', formatRupiah(entry.feeAt(_now)),
+                    strong: true),
               ],
             ),
           ),
@@ -100,6 +123,13 @@ class _CheckOutSheetState extends State<_CheckOutSheet> {
             'Maksimal ${formatRupiah(entry.type.maxFee)} per sesi.',
             style: const TextStyle(fontSize: 13, color: AppColors.muted),
           ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _error!,
+              style: const TextStyle(color: AppColors.danger),
+            ),
+          ],
           const SizedBox(height: 20),
           PrimaryButton(label: 'Konfirmasi keluar', onPressed: _confirm),
         ],
