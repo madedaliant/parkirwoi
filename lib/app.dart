@@ -6,10 +6,11 @@ import 'screens/home_shell.dart';
 import 'theme/app_theme.dart';
 
 class ParkirWoiApp extends StatefulWidget {
-  const ParkirWoiApp({super.key, this.controller});
+  const ParkirWoiApp({super.key, this.controller, this.testData = false});
 
   /// Opsional: injeksi controller (berguna untuk test).
   final ParkingController? controller;
+  final bool testData;
 
   @override
   State<ParkirWoiApp> createState() => _ParkirWoiAppState();
@@ -23,7 +24,10 @@ class _ParkirWoiAppState extends State<ParkirWoiApp> {
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
-    _controller = widget.controller ?? ParkingController();
+    _controller = widget.controller ??
+        (widget.testData
+            ? ParkingController.withTestData()
+            : ParkingController());
   }
 
   @override

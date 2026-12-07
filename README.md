@@ -16,6 +16,13 @@ flutter run -d chrome
 flutter test
 ```
 
+Untuk mencoba UI dengan empat kendaraan uji, jalankan:
+
+```bash
+flutter run -d chrome --dart-define=PARKIRWOI_TEST_DATA=true
+```
+
+Tanpa flag tersebut, aplikasi dimulai tanpa data kendaraan.
 `flutter create .` hanya menambahkan folder platform, kode di `lib/` tidak ditimpa.
 Setelah itu, untuk menjalankan lagi cukup gunakan `flutter run -d chrome`.
 
@@ -42,14 +49,13 @@ test/                          unit test controller + widget test
   validasi format, plat ganda, dan slot penuh.
 - **Kendaraan keluar**: pilih dari daftar (atau ketuk baris di tab Terparkir), lihat
   durasi + total bayar, konfirmasi.
-- Tarif: Mobil Rp5.000/jam, Motor Rp2.000/jam, dibulatkan ke atas per jam, minimum 1 jam.
+- Tarif: 10 menit pertama gratis; tarif jam pertama Mobil Rp5.000 dan Motor Rp2.000,
+  jam berikutnya masing-masing Rp3.000 dan Rp1.000, dengan batas Rp30.000/Rp10.000 per sesi.
 - Filter Semua / Mobil / Motor di tab Terparkir.
-- Laporan harian dengan navigasi tanggal. Data hari ini = data awal mockup
-  (Rp324.000, 54 kendaraan) + kendaraan yang keluar lewat aplikasi.
-  Hari lain berisi data tiruan.
+- Laporan harian dengan navigasi tanggal, berdasarkan kendaraan yang keluar lewat aplikasi.
 
 ## Catatan
 
-- Data hanya disimpan di memori; tutup aplikasi = data kembali ke data awal.
+- Data hanya disimpan di memori; tutup aplikasi = data kembali kosong, kecuali mode data uji diaktifkan.
 - Font desain asli adalah Inter. Tanpa font itu, Flutter memakai font bawaan
   platform. Cara menambahkan Inter ada di komentar `pubspec.yaml`.

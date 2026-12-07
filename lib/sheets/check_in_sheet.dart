@@ -113,6 +113,12 @@ class _CheckInSheetState extends State<_CheckInSheet> {
               ],
             ],
           ),
+          const SizedBox(height: 10),
+          const Text(
+            '10 menit pertama gratis. Tarif berikutnya dihitung sesuai durasi '
+            'parkir; batas maksimal berlaku per sesi.',
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
+          ),
           const SizedBox(height: 24),
           PrimaryButton(label: 'Simpan', onPressed: _submit),
         ],
@@ -162,8 +168,18 @@ class _TypeOption extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '${formatRupiah(type.hourlyRate)} / jam',
+                '${formatRupiah(type.hourlyRate)} jam pertama',
                 style: AppText.rowSubtitle.copyWith(fontSize: 13),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${formatRupiah(type.additionalHourlyRate)} / jam berikutnya',
+                style: AppText.rowSubtitle.copyWith(fontSize: 12),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Maks. ${formatRupiah(type.maxFee)} / sesi',
+                style: AppText.rowSubtitle.copyWith(fontSize: 12),
               ),
               const SizedBox(height: 2),
               Text(

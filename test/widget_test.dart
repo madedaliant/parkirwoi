@@ -45,4 +45,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('D 4321 XY'), findsOneWidget);
   });
+
+  testWidgets('mode data uji menampilkan empat kendaraan', (tester) async {
+    await tester.pumpWidget(const ParkirWoiApp(testData: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Terparkir'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Semua · 4'), findsOneWidget);
+    expect(find.text('Mobil · 2'), findsOneWidget);
+    expect(find.text('Motor · 2'), findsOneWidget);
+  });
 }

@@ -21,15 +21,67 @@ void main() {
     expect(report.totalRevenue, 0);
   });
 
-  test('tarif dibulatkan ke atas per jam, minimum 1 jam', () {
+  test('fixture uji memuat kendaraan dengan durasi yang ditentukan', () {
+    final testController = ParkingController.withTestData(now: now);
+    addTearDown(testController.dispose);
+
+    expect(testController.totalParked, 4);
+    expect(testController.occupied(VehicleType.motor), 2);
+    expect(testController.occupied(VehicleType.mobil), 2);
+    expect(
+      testController.findByPlate('DK 1111 AA')!.feeAt(now),
+      0,
+    );
+    expect(
+      testController.findByPlate('DK 2222 BB')!.feeAt(now),
+      4000,
+    );
+    expect(
+      testController.findByPlate('DK 3333 CC')!.feeAt(now),
+      5000,
+    );
+    expect(
+      testController.findByPlate('DK 4444 DD')!.feeAt(now),
+      30000,
+    );
+  });
+
+  test('tarif memberi gratis 10 menit dan menghitung jam bertingkat', () {
     final entry = ParkingEntry(
       plate: 'B 1 A',
       type: VehicleType.mobil,
-      entryTime: DateTime(2026, 12, 6, 9, 0),
+      entryTime: now,
     );
-    expect(entry.feeAt(DateTime(2026, 12, 6, 9, 0)), 5000);
-    expect(entry.feeAt(DateTime(2026, 12, 6, 10, 0)), 5000);
-    expect(entry.feeAt(DateTime(2026, 12, 6, 10, 1)), 10000);
+    expect(entry.feeAt(now.add(const Duration(minutes: 10))), 0);
+    expect(entry.feeAt(now.add(const Duration(minutes: 10, microseconds: 1))),
+        5000);
+    expect(entry.feeAt(now.add(const Duration(minutes: 60))), 5000);
+    expect(entry.feeAt(now.add(const Duration(minutes: 60, microseconds: 1))),
+        8000);
+
+    final motor = ParkingEntry(
+      plate: 'B 2 A',
+      type: VehicleType.motor,
+      entryTime: now,
+    );
+    expect(motor.feeAt(now.add(const Duration(minutes: 60))), 2000);
+    expect(motor.feeAt(now.add(const Duration(minutes: 60, microseconds: 1))),
+        3000);
+  });
+
+  test('biaya maksimal satu sesi tidak terlampaui', () {
+    final mobil = ParkingEntry(
+      plate: 'B 1 A',
+      type: VehicleType.mobil,
+      entryTime: now,
+    );
+    final motor = ParkingEntry(
+      plate: 'B 2 A',
+      type: VehicleType.motor,
+      entryTime: now,
+    );
+    expect(mobil.feeAt(now.add(const Duration(days: 2))), 30000);
+    expect(motor.feeAt(now.add(const Duration(days: 2))), 10000);
   });
 
   test('normalisasi plat', () {
@@ -63,7 +115,10 @@ void main() {
   test('checkOut menambah pendapatan hari ini', () {
     controller.checkIn('B 1234 KPA', VehicleType.mobil, at: now);
     final entry = controller.parked.first;
-    final fee = controller.checkOut(entry, at: now);
+    final fee = controller.checkOut(
+      entry,
+      at: now.add(const Duration(minutes: 11)),
+    );
 
     expect(fee, 5000);
     expect(controller.occupied(VehicleType.mobil), 0);

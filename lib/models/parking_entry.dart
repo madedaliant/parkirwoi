@@ -17,11 +17,16 @@ class ParkingEntry {
     return d.isNegative ? Duration.zero : d;
   }
 
-  /// Tarif per jam, dibulatkan ke atas, minimum 1 jam.
+  /// Sepuluh menit pertama gratis; setelahnya biaya dibulatkan per jam.
   int feeAt(DateTime now) {
-    final minutes = durationAt(now).inMinutes;
-    var hours = (minutes + 59) ~/ 60;
-    if (hours < 1) hours = 1;
-    return hours * type.hourlyRate;
+    final duration = durationAt(now);
+    if (duration <= const Duration(minutes: 10)) return 0;
+
+    const hourInMicroseconds = Duration.microsecondsPerHour;
+    final elapsedMicroseconds = duration.inMicroseconds;
+    final hours =
+        (elapsedMicroseconds + hourInMicroseconds - 1) ~/ hourInMicroseconds;
+    final fee = type.hourlyRate + (hours - 1) * type.additionalHourlyRate;
+    return fee.clamp(0, type.maxFee).toInt();
   }
 }

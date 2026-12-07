@@ -158,9 +158,12 @@ class ParkedVehicleTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(formatRupiah(entry.type.hourlyRate), style: AppText.rowTitle),
+                Text(
+                  formatRupiah(entry.type.hourlyRate),
+                  style: AppText.rowTitle,
+                ),
                 const SizedBox(height: 2),
-                const Text('/ jam', style: AppText.rowSubtitle),
+                const Text('jam pertama', style: AppText.rowSubtitle),
               ],
             ),
           ],

@@ -8,9 +8,50 @@ import '../models/vehicle_type.dart';
 /// State aplikasi (in-memory). Ganti dengan repository + database/API
 /// saat prototype ini dikembangkan.
 class ParkingController extends ChangeNotifier {
-  ParkingController({DateTime? now}) {
-    final current = now ?? DateTime.now();
+  ParkingController({DateTime? now})
+      : this._(now ?? DateTime.now(), seedTestData: false);
+
+  ParkingController.withTestData({DateTime? now})
+      : this._(now ?? DateTime.now(), seedTestData: true);
+
+  ParkingController._(DateTime current, {required bool seedTestData}) {
     _today = DateTime(current.year, current.month, current.day);
+    if (!seedTestData) return;
+
+    final entries = [
+      ParkingEntry(
+        plate: 'DK 1111 AA',
+        type: VehicleType.motor,
+        entryTime: current.subtract(const Duration(minutes: 8)),
+      ),
+      ParkingEntry(
+        plate: 'DK 2222 BB',
+        type: VehicleType.motor,
+        entryTime: current.subtract(const Duration(hours: 2, minutes: 15)),
+      ),
+      ParkingEntry(
+        plate: 'DK 3333 CC',
+        type: VehicleType.mobil,
+        entryTime: current.subtract(const Duration(hours: 1)),
+      ),
+      ParkingEntry(
+        plate: 'DK 4444 DD',
+        type: VehicleType.mobil,
+        entryTime: current.subtract(const Duration(hours: 15)),
+      ),
+    ]..sort((a, b) => b.entryTime.compareTo(a.entryTime));
+
+    _parked.addAll(entries);
+    _activities.addAll(
+      entries.map(
+        (entry) => ParkingActivity(
+          plate: entry.plate,
+          type: entry.type,
+          kind: ActivityKind.masuk,
+          time: entry.entryTime,
+        ),
+      ),
+    );
   }
 
   /// Plat Indonesia: 1-2 huruf, 1-4 angka, 0-3 huruf. Contoh: DK 2763 CK

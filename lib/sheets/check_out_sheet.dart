@@ -80,7 +80,10 @@ class _CheckOutSheetState extends State<_CheckOutSheet> {
               children: [
                 _InfoRow('Durasi', formatDuration(entry.durationAt(_now))),
                 const SizedBox(height: 10),
-                _InfoRow('Tarif', '${formatRupiah(entry.type.hourlyRate)} / jam'),
+                _InfoRow(
+                  'Tarif',
+                  '${formatRupiah(entry.type.hourlyRate)} jam pertama',
+                ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Divider(),
@@ -90,9 +93,12 @@ class _CheckOutSheetState extends State<_CheckOutSheet> {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Durasi dibulatkan ke atas per jam, minimum 1 jam.',
-            style: TextStyle(fontSize: 13, color: AppColors.muted),
+          Text(
+            '10 menit pertama gratis. Setelahnya, tarif jam pertama berlaku '
+            'hingga 1 jam; setiap jam berikutnya dikenai '
+            '${formatRupiah(entry.type.additionalHourlyRate)}. '
+            'Maksimal ${formatRupiah(entry.type.maxFee)} per sesi.',
+            style: const TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 20),
           PrimaryButton(label: 'Konfirmasi keluar', onPressed: _confirm),
