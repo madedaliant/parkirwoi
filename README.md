@@ -1,4 +1,4 @@
-# ParkirWoi (prototype Flutter)
+# ParkirWoi
 
 Prototype aplikasi pencatatan parkir Mobil & Motor, dibuat dari 3 halaman mockup:
 **Dashboard**, **Kendaraan terparkir**, dan **Laporan pendapatan**.
